@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLF LABS | Call Me When You're Sober (B1)</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Config for Spotify Theme -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        spotify: {
+                            base: '#121212',
+                            surface: '#181818',
+                            elevated: '#282828',
+                            green: '#1DB954',
+                            greenHover: '#1ed760',
+                            text: '#FFFFFF',
+                            subtext: '#B3B3B3'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #121212;
+            color: #FFFFFF;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Ambient Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.15;
+            animation: float 15s infinite ease-in-out alternate;
+        }
+        .orb-1 { top: -10%; left: -10%; width: 60vw; height: 60vw; background-color: #1DB954; }
+        .orb-2 { bottom: -10%; right: -10%; width: 70vw; height: 70vw; background-color: #0D9488; animation-delay: -4s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.05); }
+        }
+
+        /* Abstract Background Lines */
+        .bg-lines {
+            position: fixed; inset: 0; z-index: -2; opacity: 0.05;
+            background-image: linear-gradient(#1DB954 1px, transparent 1px), linear-gradient(90deg, #1DB954 1px, transparent 1px);
+            background-size: 80px 80px;
+            transform: perspective(500px) rotateX(60deg) scale(2.5);
+            transform-origin: top;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(18, 18, 18, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-card {
+            background: rgba(24, 24, 24, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.02);
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse-red { animation: pulseRed 0.4s ease-out; }
+        @keyframes pulseRed { 0% { background-color: rgba(239, 68, 68, 0.3); } 100% { background-color: transparent; } }
+
+        .pulse-green { animation: pulseGreen 0.4s ease-out; }
+        @keyframes pulseGreen { 0% { background-color: rgba(29, 185, 84, 0.3); } 100% { background-color: transparent; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #1DB954; border-radius: 10px; }
+
+        /* Sliders */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; touch-action: none; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 28px; width: 28px; border-radius: 50%;
+            background: #1DB954; cursor: pointer; margin-top: -10px;
+            box-shadow: 0 0 20px rgba(29, 185, 84, 0.8); transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+        /* Word Chips (Lyric Builder) */
+        .word-chip { 
+            cursor: pointer; touch-action: manipulation; 
+            border-radius: 500px !important; background-color: #1DB954 !important; color: #000 !important; font-weight: 800 !important;
+            border: 1px solid rgba(255,255,255,0.2) !important; box-shadow: 0 4px 15px rgba(29,185,84,0.3);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .word-chip:active { transform: scale(0.92); opacity: 0.9; box-shadow: 0 2px 5px rgba(29,185,84,0.5); }
+        .word-chip.selected { box-shadow: 0 0 0 4px rgba(255,255,255,0.3), 0 0 20px rgba(29,185,84,0.8); transform: scale(1.05); }
+
+        /* Drop Zones */
+        .drop-zone {
+            border: 2px dashed rgba(29, 185, 84, 0.3) !important;
+            background: rgba(0,0,0,0.3) !important;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .drop-zone.filled {
+            border-style: solid !important;
+            border-color: rgba(29, 185, 84, 0.6) !important;
+            background: rgba(29, 185, 84, 0.05) !important;
+        }
+
+        /* Epic Start Button */
+        .btn-start-epic {
+            position: relative;
+            background: rgba(29, 185, 84, 0.1);
+            border: 1px solid #1DB954;
+            color: #1DB954;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(29, 185, 84, 0.2), inset 0 0 15px rgba(29, 185, 84, 0.1);
+        }
+        .btn-start-epic:hover {
+            background: #1DB954;
+            color: #000;
+            box-shadow: 0 15px 40px rgba(29, 185, 84, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px) scale(1.02);
+        }
+        .btn-start-epic:active { transform: scale(0.96); }
+
+        /* Pillar Design */
+        .pillar { transition: all 0.5s cubic-bezier(0.4, 0.2, 0.2, 1); cursor: pointer; }
+        .pillar-expanded { flex: 4; background: rgba(24,24,24,0.9) !important; border-color: #1DB954 !important; }
+        .pillar-collapsed { flex: 1; opacity: 0.5; }
+        .pillar-collapsed:hover { opacity: 0.8; }
+        
+        .pillar-title-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+        }
+
+        /* Safe Scrolling Wrapper (Prevents Cut-offs) */
+        .safe-scroll-wrapper {
+            min-height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen text-spotify-text text-sm">
+
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="bg-lines"></div>
+
+    <div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden opacity-[0.03]">
+        <i data-lucide="music" class="absolute top-[15%] left-[10%] w-24 h-24 text-white transform -rotate-12"></i>
+        <i data-lucide="headphones" class="absolute top-[65%] right-[15%] w-32 h-32 text-spotify-green transform rotate-45"></i>
+    </div>
+
+    <!-- TOP NAV -->
+    <header class="glass fixed top-0 w-full z-50 h-16 flex items-center justify-between px-4 md:px-6">
+        <div class="flex items-center gap-3">
+            <button onclick="app.goHome()" class="text-white/60 hover:text-white transition rounded-full p-2 bg-white/5 hover:bg-white/10">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <div class="flex items-center gap-2 ml-2">
+                <div class="w-8 h-8 rounded-full bg-spotify-green flex items-center justify-center">
+                    <i data-lucide="music" class="text-black w-4 h-4"></i>
+                </div>
+                <span class="font-black tracking-widest text-sm md:text-base">WOLF <span class="text-spotify-green">LABS</span></span>
+            </div>
+        </div>
+        
+        <!-- Status Bar -->
+        <div id="status-bar" class="hidden items-center gap-3 md:gap-5 bg-black/40 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md shadow-lg">
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="heart" class="text-red-500 w-4 h-4 fill-red-500"></i>
+                <span id="hp-display" class="font-bold text-xs md:text-sm text-white">100 HP</span>
+            </div>
+            <div class="w-px h-4 bg-white/20"></div>
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="zap" class="text-spotify-green w-4 h-4 fill-spotify-green"></i>
+                <span id="xp-display" class="font-bold text-xs md:text-sm text-white">0 XP</span>
+            </div>
+        </div>
+
+        <button onclick="app.toggleFullscreen()" class="text-white/60 hover:text-white p-2 bg-white/5 rounded-full transition hover:bg-white/10">
+            <i data-lucide="maximize" id="fs-icon" class="w-5 h-5"></i>
+        </button>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="main-container" class="flex-1 mt-16 mb-24 overflow-y-auto overflow-x-hidden relative w-full">
+        <!-- Dynamic Content Injected Here -->
+    </main>
+
+    <!-- NAVIGATION BAR (BOTTOM) -->
+    <footer class="glass fixed bottom-0 w-full h-20 md:h-24 flex items-center justify-between px-4 md:px-8 z-50">
+        <!-- Track Info -->
+        <div class="flex items-center gap-3 w-1/4 min-w-[100px]">
+            <div class="w-10 h-10 md:w-14 md:h-14 rounded-lg shadow-2xl overflow-hidden relative border border-white/10 shrink-0 hidden sm:block">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop" class="w-full h-full object-cover opacity-60" alt="Album Art">
+            </div>
+            <div class="flex flex-col min-w-0">
+                <span class="font-black text-white text-xs md:text-sm truncate tracking-tight" id="player-title">Call Me When You're Sober</span>
+                <span class="text-[9px] md:text-[11px] text-spotify-green truncate font-bold uppercase tracking-widest mt-0.5" id="player-artist">Evanescence • B1</span>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-center gap-6 md:gap-10 w-2/4">
+            <button onclick="app.prevSlide()" class="text-white/40 hover:text-white transition bg-white/5 p-3 md:p-4 rounded-full hover:bg-white/10 hover:scale-110 active:scale-95" id="btn-prev">
+                <i data-lucide="arrow-left" class="w-5 h-5 md:w-6 md:h-6"></i>
+            </button>
+            <button onclick="app.togglePlay()" class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-spotify-green text-black flex items-center justify-center hover:scale-105 hover:bg-spotify-greenHover transition transform shadow-[0_0_20px_rgba(29,185,84,0.4)] shrink-0">
+                <i data-lucide="play" class="w-5 h-5 md:w-6 md:h-6 fill-current ml-1" id="play-icon"></i>
+            </button>
+            <button onclick="app.nextSlide()" class="text-white/40 hover:text-white transition bg-white/5 p-3 md:p-4 rounded-full hover:bg-white/10 hover:scale-110 active:scale-95" id="btn-next">
+                <i data-lucide="arrow-right" class="w-5 h-5 md:w-6 md:h-6"></i>
+            </button>
+        </div>
+
+        <!-- Progress -->
+        <div class="flex items-center justify-end w-1/4 gap-3 md:gap-4">
+            <div class="flex flex-col items-end gap-1.5 w-full">
+                <div class="flex items-center justify-end w-full gap-1 text-[10px] md:text-xs font-black text-white/50 tracking-widest">
+                    <span id="progress-current" class="text-white">0</span>
+                    <span>/</span>
+                    <span id="progress-total">0</span>
+                </div>
+                <div class="h-1.5 md:h-2 w-16 md:w-32 bg-white/10 rounded-full overflow-hidden relative shadow-inner">
+                    <div id="progress-bar-fill" class="h-full bg-spotify-green transition-all duration-300 w-0 relative shadow-[0_0_10px_rgba(29,185,84,0.8)]"></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIC & DATA -->
+    <script>
+        // --- DATA DOMAIN (24 SLIDES - 1 HOUR CLASS - CALL ME WHEN YOU'RE SOBER) ---
+        const lessonData = [
+            { type: 'bCover', title: 'Call Me When You\'re Sober', subtitle: 'Evanescence | UNIT 4: Boundaries (B1)', tags: ['B1 Intermediate', 'Imperatives', 'Time Clauses', 'Gothic Rock'] },
+            { type: 'bSoundcheck', emoji: '🛑', title: 'Vibe Check', question: 'Is it difficult to say "NO" to someone you care about?', speakingStarter: 'It is (hard/easy) for me to say no because...' },
+            { type: 'bSoundcheck', emoji: '☠️', title: 'Vibe Check', question: 'What are the clear signs of a toxic relationship?', speakingStarter: 'A relationship is toxic when...' },
+            
+            { type: 'bConceptPillars', title: 'Lyric Decryption', pillars: [
+                { title: 'Sober', text: 'Not drunk. Clear in mind and actions.', q: 'When is it important to have a sober mind?', start: 'You need a sober mind when...' },
+                { title: 'Boundary', text: 'A limit you set to protect yourself.', q: 'How do you establish a boundary?', start: 'To set a boundary, I usually...' },
+                { title: 'Make Up Your Mind', text: 'To finally make a decision.', q: 'Are you quick to make up your mind?', start: 'When making a decision, I...' }
+            ]},
+            
+            { type: 'bSoundcheck', emoji: '🐺', title: 'Pre-Watch', question: 'Why do artists use fairytales like "Little Red Riding Hood" in songs?', speakingStarter: 'I think they use fairytales because...' },
+            { type: 'bPreWatch', title: 'The Visual Vibe', task: 'Evanescence uses a "Little Red Riding Hood vs. The Big Bad Wolf" theme in this video. Look for who is really in control of the situation.', speakingStarter: 'I expect the video to be...' },
+            { type: 'bRhythmCheck', question: 'Prediction: Who do you think the wolf represents in this video?', options: ['Her fears', 'A toxic partner', 'Her family', 'Society'], correct: 1, successMsg: 'Good guess! The wolf is usually the antagonist.', speakingStarter: 'I chose this option because...' },
+            
+            { type: 'bVideo', title: 'Song Play: Official Video', url: 'https://www.youtube.com/embed/_RrA-R5VHQs?autoplay=0', task: 'Watch the entire video. Notice the attitude of the lead singer (Amy Lee) throughout the story.' },
+            
+            { type: 'bSoundcheck', emoji: '🎬', title: 'Post-Watch', question: 'What was your first reaction to the video?', speakingStarter: 'When I saw the video, I felt...' },
+            { type: 'bSoundcheck', emoji: '👑', title: 'Post-Watch', question: 'Did Little Red Riding Hood win in the end?', speakingStarter: 'I think she (won/lost) because...' },
+            
+            { type: 'bLyricsSync', title: 'The Core Message', lyrics: [
+                { text: "Don't cry to me.", focus: "Negative Imperative", hook: "A direct command to stop an action.", starter: "When I am angry, I tell people: Don't..." },
+                { text: "If you loved me...", focus: "Second Conditional", hook: "Imagining a different reality.", starter: "If I had a million dollars, I would..." },
+                { text: "You would be here with me.", focus: "The Consequence", hook: "The result of the imaginary condition.", starter: "The hardest part of this line is..." }
+            ]},
+            
+            { type: 'bLogicGrammar', title: 'Grammar Beats: Time Clauses', rules: [
+                { rule: 'Imperative + When', desc: 'Give an order related to a future condition. "Call me when..."' },
+                { rule: 'When + Present Simple', desc: 'Even if it is the future, we use Present Simple after "when". "...when you ARE sober." (Not: when you will be)' }
+            ]},
+            
+            { type: 'bRhythmCheck', question: 'Which sentence is grammatically correct?', options: ['Call me when you will arrive.', 'Call me when you arrive.', 'Call me when you arrived.', 'Calling me when you arrive.'], correct: 1, successMsg: 'Perfect! Use Present Simple after "when".', speakingStarter: 'Why is the first option incorrect?' },
+            { type: 'bRhythmCheck', question: 'What is a "Negative Imperative"?', options: ['A sad sentence', 'A command to NOT do something', 'A question', 'A suggestion'], correct: 1, successMsg: 'Correct! "Don\'t do that!"', speakingStarter: 'Give me one negative imperative.' },
+            
+            { type: 'bCategorization', title: 'Lyric Builder', items: ['Call me', 'you are', 'when', 'sober'], buckets: ['The Command (Action)', 'The Condition (Time)'], mapping: [0, 1, 1, 1] },
+            { type: 'bCategorization', title: 'Lyric Builder II', items: ['Make up', 'your', 'mind'], buckets: ['Verb Phrase', 'Object'], mapping: [0, 1, 1] },
+            
+            { type: 'bEarTraining', title: 'Ear Training', instructions: 'Click the word that Amy DID NOT sing in this line.', lyric: ['Don\'t', 'shout', 'to', 'me'], actualWords: ['Don\'t', 'cry', 'to', 'me'], wrongWordIndex: 1, successMsg: 'Perfect! She sings "Don\'t CRY to me".', speakingStarter: 'Read the correct sentence out loud.' },
+            { type: 'bEarTraining', title: 'Ear Training Part II', instructions: 'Find the intruder word in this verse.', lyric: ['You', 'want', 'me,', 'come', 'search', 'me'], actualWords: ['You', 'want', 'me,', 'come', 'find', 'me'], wrongWordIndex: 4, successMsg: 'Nailed it! "Come FIND me". Another imperative!', speakingStarter: 'Why does she use imperatives here?' },
+            
+            { type: 'bBehindLyrics', words: [
+                { concept: 'Blame', icon: 'alert-triangle', rarity: 'Common', def: 'To say someone is responsible for a fault.', q: 'Do you usually blame yourself or others?', start: 'When things go wrong, I blame...' },
+                { concept: 'Fake', icon: 'mask', rarity: 'Rare', def: 'Not genuine; an imitation.', q: 'How do you deal with fake friends?', start: 'If a friend is fake, I...' },
+                { concept: 'Sacrifice', icon: 'heart', rarity: 'Epic', def: 'Giving up something valued for the sake of something else.', q: 'What is the biggest sacrifice a person can make?', start: 'The biggest sacrifice is...' }
+            ]},
+            
+            { type: 'bDecisionStand', title: 'The Arena', question: 'How many chances should you give someone who keeps making the same mistake?', labels: ['Zero Chances', 'Infinite Chances'] },
+            { type: 'bDecisionStand', title: 'The Arena', question: 'In a relationship, who should take the blame when things end?', labels: ['100% Me', '100% Them'] },
+            { type: 'bSoundcheck', emoji: '🤝', title: 'The Arena', question: 'Debate: "You should always stay friends with your ex." Do you agree?', speakingStarter: 'I strongly (agree/disagree) because...' },
+            
+            { type: 'bWrap', title: 'Mission Clear', msg: 'You have mastered Imperatives, Time Clauses, and setting boundaries in English.' }
+        ];
+
+        const app = {
+            currentIndex: -1, hp: 100, xp: 0, trackData: lessonData, isPlaying: false,
+            init() { this.renderDashboard(); lucide.createIcons(); },
+            loadLevel() { this.currentIndex = 0; document.getElementById('status-bar').classList.replace('hidden', 'flex'); this.renderSlide(); },
+            goHome() { this.currentIndex = -1; document.getElementById('status-bar').classList.replace('flex', 'hidden'); this.renderDashboard(); },
+            updateStatus() {
+                document.getElementById('hp-display').innerText = `${this.hp} HP`;
+                document.getElementById('xp-display').innerText = `${this.xp} XP`;
+                const progress = (this.currentIndex / (this.trackData.length - 1)) * 100;
+                document.getElementById('progress-bar-fill').style.width = `${progress}%`;
+                document.getElementById('progress-current').innerText = this.currentIndex;
+                document.getElementById('progress-total').innerText = this.trackData.length - 1;
+            },
+            takeDamage(a) { this.hp = Math.max(0, this.hp - a); this.updateStatus(); document.getElementById('main-container').classList.add('pulse-red'); setTimeout(() => document.getElementById('main-container').classList.remove('pulse-red'), 400); },
+            gainXP(a) { this.xp += a; this.updateStatus(); document.getElementById('main-container').classList.add('pulse-green'); setTimeout(() => document.getElementById('main-container').classList.remove('pulse-green'), 400); },
+            nextSlide() { if (this.currentIndex >= 0 && this.currentIndex < this.trackData.length - 1) { this.currentIndex++; this.renderSlide(); } },
+            prevSlide() { if (this.currentIndex > 0) { this.currentIndex--; this.renderSlide(); } },
+            togglePlay() {
+                this.isPlaying = !this.isPlaying;
+                const icon = document.getElementById('play-icon');
+                if (icon) {
+                    icon.setAttribute('data-lucide', this.isPlaying ? 'pause' : 'play');
+                    icon.classList.toggle('ml-1', !this.isPlaying);
+                }
+                lucide.createIcons();
+            },
+            toggleFullscreen() { const e = document.documentElement; const i = document.getElementById('fs-icon'); if (!document.fullscreenElement) { e.requestFullscreen?.() || e.webkitRequestFullscreen?.() || e.msRequestFullscreen?.(); if(i) i.setAttribute('data-lucide', 'minimize'); } else { document.exitFullscreen?.() || document.webkitExitFullscreen?.() || document.msExitFullscreen?.(); if(i) i.setAttribute('data-lucide', 'maximize'); } lucide.createIcons(); },
+            
+            renderDashboard() {
+                document.getElementById('main-container').innerHTML = `
+                    <div class="safe-scroll-wrapper">
+                        <div class="fade-in flex flex-col items-center text-center p-4 w-full max-w-2xl mx-auto">
+                            <div class="relative mb-6 group">
+                                <div class="absolute inset-0 bg-spotify-green rounded-full blur-[80px] opacity-30 group-hover:opacity-50 transition duration-700"></div>
+                                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop" class="w-32 h-32 md:w-40 md:h-40 object-cover rounded-full border-4 border-spotify-green relative z-10 shadow-[0_0_50px_rgba(29,185,84,0.6)]">
+                            </div>
+                            <h1 class="text-4xl md:text-6xl font-black mb-2 uppercase tracking-tighter text-white drop-shadow-md">WOLF <span class="text-spotify-green">LABS</span></h1>
+                            <p class="text-white/60 mb-8 text-sm md:text-base font-medium tracking-widest uppercase">UNIT 4: BOUNDARIES (B1)</p>
+                            
+                            <div class="glass-card w-full rounded-3xl p-6 md:p-8 flex flex-col relative border border-white/10 shadow-2xl">
+                                <div class="text-left mb-8">
+                                    <h2 class="text-2xl md:text-3xl font-black text-white mb-1">Call Me When You're Sober</h2>
+                                    <p class="text-spotify-green font-bold text-xs uppercase tracking-widest mb-5">Evanescence</p>
+                                    
+                                    <!-- Capsules / Tags Area -->
+                                    <div class="flex flex-wrap gap-2.5">
+                                        <span class="bg-spotify-green/20 text-spotify-green px-3 py-1.5 rounded-full border border-spotify-green/30 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-sm">
+                                            <i data-lucide="bar-chart" class="w-3 h-3"></i> Nível B1
+                                        </span>
+                                        <span class="bg-white/10 text-white/90 px-3 py-1.5 rounded-full border border-white/10 text-[10px] font-bold tracking-wider flex items-center gap-1.5 shadow-sm">
+                                            <i data-lucide="book-open" class="w-3 h-3"></i> Imperatives
+                                        </span>
+                                        <span class="bg-white/10 text-white/90 px-3 py-1.5 rounded-full border border-white/10 text-[10px] font-bold tracking-wider flex items-center gap-1.5 shadow-sm">
+                                            <i data-lucide="clock" class="w-3 h-3"></i> Time Clauses
+                                        </span>
+                                        <span class="bg-white/10 text-white/90 px-3 py-1.5 rounded-full border border-white/10 text-[10px] font-bold tracking-wider flex items-center gap-1.5 shadow-sm">
+                                            <i data-lucide="shield" class="w-3 h-3"></i> Boundaries
+                                        </span>
+                                    </div>
+                                </div>
+                                <button onclick="app.loadLevel()" class="btn-start-epic px-6 py-4 rounded-xl font-black text-lg w-full flex items-center justify-center gap-3">
+                                    <i data-lucide="play" class="w-5 h-5 fill-current"></i> START SESSION
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                lucide.createIcons();
+            },
+            
+            renderSlide() {
+                this.updateStatus();
+                const s = this.trackData[this.currentIndex];
+                let h = '';
+                
+                switch(s.type) {
+                    case 'bGuide': 
+                    case 'bCover':
+                        h = `
+                        <div class="text-center w-full max-w-xl mx-auto flex flex-col items-center px-4">
+                            <div class="w-20 h-20 bg-spotify-green/20 rounded-full flex items-center justify-center border border-spotify-green/50 mb-6 shadow-[0_0_30px_rgba(29,185,84,0.3)]">
+                                <i data-lucide="info" class="w-10 h-10 text-spotify-green"></i>
+                            </div>
+                            <h2 class="text-3xl md:text-5xl font-black mb-6 tracking-tight">${s.title}</h2>
+                            <div class="glass-card p-6 md:p-10 rounded-3xl text-base md:text-lg text-white/90 leading-relaxed border-t-4 border-spotify-green w-full shadow-2xl">${s.content || s.subtitle}</div>
+                            <button onclick="app.nextSlide()" class="mt-8 btn-start-epic w-full max-w-xs py-4 rounded-xl font-black uppercase text-sm flex justify-center items-center gap-2">Proceed <i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+                        </div>`; 
+                        break;
+                    
+                    case 'bSoundcheck':
+                        h = `
+                        <div class="flex flex-col items-center justify-center text-center w-full px-4">
+                            <div class="text-7xl md:text-9xl drop-shadow-[0_0_40px_rgba(255,255,255,0.2)] animate-pulse mb-6">${s.emoji}</div>
+                            <h3 class="text-spotify-green font-black uppercase tracking-widest text-xs mb-3">${s.title || 'Vibe Check'}</h3>
+                            <h2 class="text-3xl md:text-5xl font-black max-w-3xl leading-tight tracking-tight text-white">${s.question}</h2>
+                        </div>`;
+                        break;
+
+                    case 'bPreWatch':
+                        h = `
+                        <div class="flex flex-col items-center justify-center text-center w-full px-4">
+                            <div class="w-24 h-24 bg-spotify-green/10 rounded-full flex items-center justify-center border border-spotify-green/30 animate-pulse mb-6 shadow-[0_0_50px_rgba(29,185,84,0.1)]">
+                                <i data-lucide="eye" class="w-12 h-12 text-spotify-green"></i>
+                            </div>
+                            <span class="text-spotify-green font-black tracking-widest uppercase text-xs mb-2">Pre-Watch Protocol</span>
+                            <h2 class="text-4xl md:text-6xl font-black leading-tight tracking-tighter mb-8 text-white">${s.title}</h2>
+                            <div class="glass-card p-8 rounded-3xl max-w-3xl w-full border-t-4 border-t-spotify-green shadow-2xl">
+                                <p class="text-lg md:text-2xl text-white/90 leading-relaxed font-medium">${s.task}</p>
+                            </div>
+                        </div>`;
+                        break;
+
+                    case 'bVideo':
+                        h = `
+                        <div class="flex flex-col items-center justify-center w-full px-2 max-w-5xl mx-auto">
+                            <div class="w-full flex justify-start mb-4">
+                                <h2 class="text-xl md:text-3xl font-black text-white flex items-center gap-3"><i data-lucide="youtube" class="w-8 h-8 text-red-500"></i> ${s.title}</h2>
+                            </div>
+                            <div class="w-full rounded-2xl p-1 bg-gradient-to-br from-white/10 to-white/5 border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] mb-6">
+                                <div class="relative w-full pb-[56.25%] h-0 rounded-xl overflow-hidden bg-black">
+                                    <iframe src="${s.url}" class="absolute top-0 left-0 w-full h-full" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                                </div>
+                            </div>
+                            <div class="glass-card p-5 w-full rounded-2xl flex items-center gap-4 border-l-4 border-l-spotify-green">
+                                <div class="bg-spotify-green/20 p-3 rounded-full shrink-0"><i data-lucide="crosshair" class="w-6 h-6 text-spotify-green"></i></div>
+                                <div>
+                                    <p class="text-spotify-green font-black uppercase text-[10px] mb-1 tracking-widest">Focus Task</p>
+                                    <p class="text-white text-sm md:text-lg font-bold">${s.task}</p>
+                                </div>
+                            </div>
+                        </div>`;
+                        break;
+
+                    case 'bConceptPillars':
+                        window.expandPillar = function(index) {
+                            document.querySelectorAll('.pillar').forEach(el => {
+                                el.classList.remove('pillar-expanded');
+                                el.classList.add('pillar-collapsed');
+                                const content = el.querySelector('.pillar-content');
+                                const titleVertical = el.querySelector('.pillar-title-vertical');
+                                if (content) content.classList.add('hidden');
+                                if (titleVertical) titleVertical.classList.remove('hidden');
+                            });
+                            const target = document.getElementById(`pillar-${index}`);
+                            if (target) {
+                                target.classList.add('pillar-expanded');
+                                target.classList.remove('pillar-collapsed');
+                                const content = target.querySelector('.pillar-content');
+                                const titleVertical = target.querySelector('.pillar-title-vertical');
+                                if (content) {
+                                    content.classList.remove('hidden');
+                                    content.classList.add('fade-in');
+                                }
+                                if (titleVertical) titleVertical.classList.add('hidden');
+                                
+                                if (window.innerWidth < 768) {
+                                    setTimeout(() => { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+                                }
+                            }
+                        };
+
+                        const pillars = s.pillars.map((p, i) => `
+                            <div id="pillar-${i}" class="pillar ${i===0 ? 'pillar-expanded' : 'pillar-collapsed'} glass-card border border-white/10 rounded-3xl flex flex-col justify-end p-4 md:p-8 relative overflow-hidden min-h-[120px] md:min-h-[500px] w-full md:w-auto" onclick="expandPillar(${i})">
+                                <h2 class="pillar-title-vertical absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-black text-white/50 tracking-widest uppercase ${i===0 ? 'hidden' : 'hidden md:block'}">${p.title}</h2>
+                                <h2 class="text-xl font-black text-white/50 tracking-widest uppercase md:hidden ${i===0 ? 'hidden' : 'block'}">${p.title}</h2>
+                                
+                                <div class="pillar-content ${i===0 ? '' : 'hidden'} z-10 w-full bg-black/60 backdrop-blur-xl p-6 rounded-2xl border border-white/10 mt-auto shadow-2xl">
+                                    <h3 class="text-3xl md:text-5xl font-black text-spotify-green mb-4">${p.title}</h3>
+                                    <p class="text-base md:text-xl text-white/90 mb-8 font-medium">${p.text}</p>
+                                    <div class="border-t border-white/20 pt-6">
+                                        <p class="text-xs md:text-sm font-bold text-spotify-subtext mb-3 flex items-start gap-2"><i data-lucide="help-circle" class="w-4 h-4 shrink-0 mt-0.5 text-spotify-green"></i> <span>${p.q}</span></p>
+                                        <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                                            <p class="text-xs md:text-sm font-black text-white">Starter: <span class="text-spotify-green">${p.start}</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+
+                        h = `
+                        <div class="flex flex-col w-full max-w-6xl mx-auto px-2">
+                            <h2 class="text-2xl md:text-4xl font-black mb-8 text-white">${s.title}</h2>
+                            <div class="w-full flex flex-col md:flex-row gap-4 flex-1">
+                                ${pillars}
+                            </div>
+                        </div>`;
+                        break;
+                    
+                    case 'bLyricsSync':
+                        window.activateLyric = function(index) {
+                            document.querySelectorAll('.lyric-line').forEach(el => el.classList.remove('lyric-active'));
+                            const activeLine = document.getElementById(`lyric-${index}`);
+                            if (activeLine) activeLine.classList.add('lyric-active');
+                            
+                            const focusData = s.lyrics[index];
+                            if (!focusData) return;
+                            
+                            const sf = document.getElementById('sidebar-focus'); if (sf) sf.innerText = focusData.focus;
+                            const sh = document.getElementById('sidebar-hook'); if (sh) sh.innerText = focusData.hook;
+                            
+                            const sidebar = document.getElementById('lyric-sidebar');
+                            if (sidebar) { 
+                                sidebar.classList.remove('hidden', 'fade-in'); 
+                                void sidebar.offsetWidth; 
+                                sidebar.classList.add('fade-in'); 
+                            }
+                            
+                            const stText = document.getElementById('speaking-starter-text');
+                            const stCont = document.getElementById('speaking-starter-container');
+                            if (stText && stCont && focusData.starter) { 
+                                stText.innerHTML = focusData.starter; 
+                                stCont.classList.remove('fade-in'); 
+                                void stCont.offsetWidth; 
+                                stCont.classList.add('fade-in'); 
+                            }
+                        };
+
+                        const lyricsHTML = s.lyrics.map((l, i) => `
+                            <div id="lyric-${i}" class="lyric-line text-2xl md:text-4xl lg:text-5xl font-black text-[#535353] py-4 pl-4 md:pl-6 border-l-4 border-transparent" onclick="activateLyric(${i})">
+                                ${l.text}
+                            </div>
+                        `).join('');
+
+                        h = `
+                        <div class="flex flex-col w-full max-w-6xl mx-auto px-2">
+                            <div class="flex flex-col md:flex-row w-full gap-8 md:gap-12">
+                                <!-- Left: Lyrics -->
+                                <div class="w-full md:w-1/2 lg:w-7/12 flex flex-col justify-center space-y-4 md:pr-8 md:border-r border-white/10">
+                                    ${lyricsHTML}
+                                </div>
+                                <!-- Right: Genius Sidebar -->
+                                <div class="w-full md:w-1/2 lg:w-5/12 flex flex-col justify-center">
+                                    <div id="lyric-sidebar" class="hidden glass-card p-8 md:p-10 rounded-2xl shadow-2xl relative overflow-hidden">
+                                        <div class="absolute top-0 left-0 w-1.5 h-full bg-spotify-green"></div>
+                                        <div class="mb-6">
+                                            <h3 class="text-[10px] uppercase font-black tracking-widest text-spotify-subtext mb-2">Grammar Focus</h3>
+                                            <div id="sidebar-focus" class="text-2xl md:text-3xl font-black text-white leading-tight">...</div>
+                                        </div>
+                                        <div class="pt-6 border-t border-white/10">
+                                            <h3 class="text-[10px] uppercase font-black tracking-widest text-spotify-subtext mb-2">Usage Logic</h3>
+                                            <div id="sidebar-hook" class="text-base md:text-lg text-white/70 italic leading-relaxed font-medium">...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                        break;
+                    
+                    case 'bLogicGrammar':
+                        h = `
+                        <div class="flex flex-col items-center justify-center space-y-10 w-full max-w-5xl mx-auto px-4">
+                            <div class="text-center">
+                                <h2 class="text-3xl md:text-5xl font-black tracking-tight text-white mb-8">${s.title}</h2>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                                ${s.rules.map(r => `
+                                    <div class="glass-card p-6 md:p-10 rounded-3xl hover:border-spotify-green transition duration-300">
+                                        <div class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center mb-4">
+                                            <i data-lucide="zap" class="w-5 h-5 text-spotify-green"></i>
+                                        </div>
+                                        <h3 class="text-xl md:text-2xl font-black text-white mb-3">${r.rule}</h3>
+                                        <p class="text-sm md:text-base text-white/70 leading-relaxed">${r.desc}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>`;
+                        break;
+
+                    case 'bRhythmCheck': 
+                        h = `
+                        <div class="w-full max-w-2xl flex flex-col gap-6 mx-auto px-4">
+                            <div class="glass-card p-6 md:p-8 rounded-3xl text-xl md:text-2xl font-black border-l-4 border-spotify-green shadow-xl leading-snug">${s.question}</div>
+                            <div class="flex flex-col gap-3">
+                                ${s.options.map((o,i)=>`
+                                    <button onclick="window.check(${i})" id="opt-${i}" class="r-btn p-4 rounded-2xl bg-white/5 border border-white/10 font-bold text-left hover:bg-spotify-green/20 transition-all flex items-center gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-black/50 border border-white/10 flex items-center justify-center shrink-0 text-spotify-green font-black text-xs">${String.fromCharCode(65+i)}</div>
+                                        <span class="text-sm md:text-base text-white/90">${o}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div id="fb" class="h-12 text-center font-bold flex items-center justify-center w-full"></div>
+                        </div>`; 
+                        window.check=(i)=>{ 
+                            const b=document.getElementById(`opt-${i}`); 
+                            document.querySelectorAll('.r-btn').forEach(btn => btn.disabled = true);
+                            if(i===s.correct){ 
+                                b.classList.add('!bg-spotify-green','!border-spotify-green','!text-black'); 
+                                b.querySelector('div').classList.add('!bg-white','!text-spotify-green');
+                                app.gainXP(50); 
+                                document.getElementById('fb').innerHTML = `<div class="fade-in bg-spotify-green/20 text-spotify-green px-6 py-3 rounded-xl border border-spotify-green/30 flex items-center gap-3"><i data-lucide="check-circle" class="w-5 h-5"></i> ${s.successMsg}</div>`; 
+                                lucide.createIcons();
+                                setTimeout(()=>app.nextSlide(), 1500); 
+                            } else { 
+                                b.classList.add('!bg-red-500/20','!border-red-500/50'); 
+                                b.querySelector('div').classList.add('!text-red-500');
+                                app.takeDamage(20); 
+                                document.getElementById('fb').innerHTML = `<div class="fade-in text-red-400 px-6 py-3 rounded-xl flex items-center gap-2"><i data-lucide="x-circle" class="w-5 h-5"></i> Incorrect. Try again.</div>`;
+                                lucide.createIcons();
+                                setTimeout(() => { document.querySelectorAll('.r-btn').forEach(btn => btn.disabled = false); }, 1000);
+                            } 
+                        }; 
+                        break;
+                    
+                    case 'bCategorization': 
+                        h = `
+                        <div class="w-full max-w-4xl mx-auto flex flex-col items-center gap-6 px-4">
+                            <h3 class="text-2xl md:text-4xl font-black text-center leading-tight mb-2">${s.title}</h3>
+                            <p class="text-xs md:text-sm text-spotify-subtext font-medium text-center hidden md:block">Select a phrase, then tap the correct sector below.</p>
+                            <p class="text-xs text-spotify-subtext font-medium text-center md:hidden">Tap phrase, then tap box.</p>
+                            
+                            <div id="words" class="flex flex-wrap justify-center gap-3 p-6 glass-card rounded-3xl w-full shadow-inner min-h-[100px]">
+                                ${s.items.map((it,i)=>`<div id="w-${i}" onclick="window.selW(this,${i})" class="word-chip px-6 py-3 text-sm md:text-base tracking-wide">${it}</div>`).join('')}
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 md:gap-8 w-full mt-4">
+                                ${s.buckets.map((b,i)=>`
+                                    <div onclick="window.selB(${i}, event)" class="drop-zone glass-card min-h-[160px] md:min-h-[220px] rounded-3xl flex flex-col items-center justify-center p-4 text-center cursor-pointer">
+                                        <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3 pointer-events-none">
+                                            <i data-lucide="inbox" class="w-5 h-5 text-white/50"></i>
+                                        </div>
+                                        <span class="text-sm md:text-xl font-black text-white mb-2 pointer-events-none">${b}</span>
+                                        <span class="text-[10px] uppercase font-bold text-white/30 pointer-events-none mb-4">Drop selection here</span>
+                                        <div id="c-${i}" class="flex flex-wrap gap-2 justify-center w-full z-10 pointer-events-none"></div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div id="cat-feedback" class="w-full h-12 mt-2 flex items-center justify-center"></div>
+                        </div>`; 
+                        
+                        window.activeW = null; 
+                        window.selW=(el,i)=>{ 
+                            if(el.classList.contains('opacity-50')) return;
+                            document.querySelectorAll('.word-chip').forEach(c=>c.classList.remove('selected')); 
+                            el.classList.add('selected'); 
+                            window.activeW={el,i}; 
+                        }; 
+                        window.selB=(bi,ev)=>{ 
+                            if(!window.activeW) return; 
+                            if(s.mapping[window.activeW.i]===bi){ 
+                                document.getElementById(`c-${bi}`).appendChild(window.activeW.el); 
+                                window.activeW.el.classList.replace('bg-[#1DB954]','bg-white/10'); 
+                                window.activeW.el.classList.remove('selected', 'word-chip');
+                                window.activeW.el.onclick=null; 
+                                window.activeW.el.classList.add('opacity-50', 'border', 'border-white/20', 'px-4', 'py-2', 'rounded-full', 'text-xs', 'font-bold');
+                                
+                                const targetZone = ev.currentTarget;
+                                targetZone.classList.add('filled');
+                                
+                                app.gainXP(20); 
+                                window.activeW=null; 
+                                
+                                if(document.querySelectorAll('#words > div').length===0) {
+                                    document.getElementById('cat-feedback').innerHTML = `<div class="fade-in text-spotify-green font-black uppercase tracking-widest flex items-center gap-2"><i data-lucide="check-circle" class="w-5 h-5"></i> Sorted! +XP</div>`;
+                                    lucide.createIcons();
+                                    setTimeout(()=>app.nextSlide(), 1200); 
+                                }
+                            } else { 
+                                app.takeDamage(10); 
+                                const targetZone = ev.currentTarget;
+                                targetZone.classList.add('pulse-red', '!border-red-500');
+                                setTimeout(() => targetZone.classList.remove('pulse-red', '!border-red-500'), 500);
+                            } 
+                        }; 
+                        break;
+
+                    case 'bBehindLyrics':
+                        window.flipCard = function(el) { if (el?.classList) el.classList.toggle('flipped'); };
+                        const cards = s.words.map(w => `
+                            <div class="w-full h-72 md:h-80 perspective-1000 cursor-pointer group" onclick="flipCard(this)">
+                                <div class="card-inner w-full h-full relative transform-style-3d rounded-3xl shadow-2xl">
+                                    <div class="absolute inset-0 backface-hidden glass-card rounded-3xl flex flex-col items-center justify-center p-6 text-center border border-white/10">
+                                        <span class="absolute top-4 right-4 text-[9px] font-black uppercase tracking-widest bg-white/10 px-2 py-1 rounded text-white/50">${w.rarity}</span>
+                                        <i data-lucide="${w.icon}" class="w-12 h-12 text-spotify-green mb-4"></i>
+                                        <h3 class="text-2xl md:text-3xl font-black text-white mb-2">${w.concept}</h3>
+                                        <p class="text-xs text-white/40 mt-auto flex items-center gap-1"><i data-lucide="mouse-pointer-click" class="w-3 h-3"></i> Click to flip</p>
+                                    </div>
+                                    <div class="absolute inset-0 backface-hidden bg-[#1DB954] rounded-3xl flex flex-col items-center justify-center p-6 text-center rotate-y-180 text-black shadow-[0_0_30px_rgba(29,185,84,0.3)]">
+                                        <h4 class="text-lg md:text-xl font-black mb-4 border-b-2 border-black/10 pb-4 leading-snug">${w.def}</h4>
+                                        <div class="w-full text-left bg-black/10 p-4 rounded-xl">
+                                            <p class="text-[10px] font-black uppercase text-black/50 mb-1">Your Turn:</p>
+                                            <p class="text-sm font-bold">${w.start}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                        h = `<div class="w-full max-w-6xl mx-auto px-4 flex flex-col items-center"><div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">${cards}</div></div>`;
+                        break;
+                    
+                    case 'bEarTraining':
+                        window.checkEar = function(index) {
+                            const wordEl = document.getElementById(`ear-w-${index}`);
+                            if (index === s.wrongWordIndex) {
+                                wordEl.classList.add('ear-wrong');
+                                wordEl.innerText = s.actualWords[index]; 
+                                app.gainXP(100);
+                                document.getElementById('ear-feedback').innerHTML = `<div class="fade-in mt-6 bg-spotify-green/20 p-4 rounded-2xl border border-spotify-green/50 flex items-center gap-3"><i data-lucide="check-circle" class="w-6 h-6 text-spotify-green"></i><div><p class="text-spotify-green font-black uppercase text-[10px] mb-1">Detected</p><p class="font-bold text-white text-sm">${s.successMsg}</p></div></div>`;
+                                lucide.createIcons();
+                            } else {
+                                wordEl.classList.add('ear-correct');
+                                app.takeDamage(15);
+                            }
+                        };
+                        const lyricHTML = s.lyric.map((word, i) => `<span id="ear-w-${i}" onclick="window.checkEar(${i})" class="ear-word mx-1 my-1 md:mx-2 md:my-2 inline-block px-2 py-1 rounded hover:bg-white/10 text-3xl md:text-5xl font-black text-white/80">${word}</span>`).join('');
+                        h = `<div class="w-full max-w-4xl mx-auto text-center px-4"><div class="mb-8"><h2 class="text-2xl md:text-4xl font-bold text-white leading-relaxed">${s.instructions}</h2></div><div class="glass-card p-8 md:p-16 rounded-3xl w-full border-t-4 border-t-spotify-green shadow-2xl">${lyricHTML}</div><div id="ear-feedback" class="w-full min-h-[100px] flex justify-center"></div></div>`;
+                        break;
+
+                    case 'bDecisionStand': 
+                        h = `
+                        <div class="w-full max-w-3xl mx-auto px-4 flex flex-col items-center gap-8">
+                            <h3 class="text-3xl md:text-4xl font-black text-center leading-tight">${s.question}</h3>
+                            <div class="glass-card w-full p-8 md:p-12 rounded-3xl relative">
+                                <div id="sv" class="text-6xl font-black text-spotify-green text-center mb-10 drop-shadow-[0_0_15px_rgba(29,185,84,0.4)]">50%</div>
+                                <div class="relative w-full">
+                                    <input type="range" oninput="document.getElementById('sv').innerText=this.value+'%'" class="w-full absolute inset-0 z-10 opacity-0 cursor-pointer">
+                                    <div class="w-full h-2 bg-white/10 rounded-full pointer-events-none"></div>
+                                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-spotify-green rounded-full shadow-[0_0_15px_rgba(29,185,84,0.8)] pointer-events-none transition-all duration-75" style="left: 50%" id="fake-thumb"></div>
+                                </div>
+                                <script>
+                                    document.querySelector('input[type=range]').addEventListener('input', function(e) {
+                                        document.getElementById('fake-thumb').style.left = e.target.value + '%';
+                                    });
+                                <\/script>
+                                <div class="flex justify-between text-[10px] md:text-xs uppercase font-black text-white/40 mt-8">
+                                    <span class="max-w-[40%] text-left leading-tight">${s.labels[0]}</span>
+                                    <span class="max-w-[40%] text-right leading-tight">${s.labels[1]}</span>
+                                </div>
+                            </div>
+                        </div>`; 
+                        break;
+                    
+                    case 'bWrap': 
+                        h = `
+                        <div class="flex flex-col items-center text-center px-4 w-full max-w-lg mx-auto">
+                            <div class="w-24 h-24 bg-spotify-green/20 rounded-full flex items-center justify-center mb-6 border border-spotify-green/50 shadow-[0_0_30px_rgba(29,185,84,0.3)]">
+                                <i data-lucide="award" class="w-12 h-12 text-spotify-green"></i>
+                            </div>
+                            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4 text-white">${s.title}</h2>
+                            <p class="text-lg text-white/60 mb-10">${s.msg}</p>
+                            
+                            <div class="grid grid-cols-2 gap-4 w-full mb-10">
+                                <div class="glass-card p-6 rounded-3xl">
+                                    <p class="text-[10px] uppercase font-black text-white/40 mb-1">Final HP</p>
+                                    <p class="text-4xl font-black text-white">${app.hp}</p>
+                                </div>
+                                <div class="glass-card p-6 rounded-3xl border-t-4 border-spotify-green">
+                                    <p class="text-[10px] uppercase font-black text-white/40 mb-1">Total XP</p>
+                                    <p class="text-4xl font-black text-spotify-green">${app.xp}</p>
+                                </div>
+                            </div>
+                            <button onclick="app.goHome()" class="text-white/40 font-bold uppercase text-xs tracking-widest hover:text-white transition flex items-center gap-2"><i data-lucide="home" class="w-4 h-4"></i> Back to Start</button>
+                        </div>`; 
+                        break;
+                }
+
+                document.getElementById('main-container').innerHTML = `
+                    <div class="safe-scroll-wrapper">
+                        <div class="w-full flex flex-col justify-center items-center fade-in max-w-6xl mx-auto">
+                            ${h}
+                        </div>
+                    </div>
+                `;
+                
+                if(s.speakingStarter) {
+                    const existing = document.getElementById('speaking-starter-container');
+                    if(existing) existing.remove();
+                    
+                    document.body.insertAdjacentHTML('beforeend', `
+                    <div id="speaking-starter-container" class="fixed bottom-20 md:bottom-28 left-1/2 transform -translate-x-1/2 w-[95%] max-w-4xl z-40 fade-in pointer-events-none">
+                        <div class="glass-card p-4 md:p-6 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-4 shadow-[0_20px_40px_rgba(0,0,0,0.8)] border-l-4 border-l-spotify-green pointer-events-auto">
+                            <div class="flex items-center gap-2 bg-spotify-green text-black px-3 py-1 rounded-full shrink-0">
+                                <i data-lucide="mic" class="w-3 h-3 md:w-4 md:h-4"></i>
+                                <span class="font-black text-[10px] md:text-xs uppercase tracking-widest">Speaking Hub</span>
+                            </div>
+                            <p class="text-sm md:text-base font-bold text-white leading-snug flex-1">${s.speakingStarter}</p>
+                        </div>
+                    </div>`);
+                } else {
+                    const existing = document.getElementById('speaking-starter-container');
+                    if(existing) existing.remove();
+                }
+
+                lucide.createIcons();
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
